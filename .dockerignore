@@ -1,0 +1,21 @@
+#!/bin/bash
+# .dockerignore - Files to exclude from Docker build context
+
+node_modules
+npm-debug.log
+dist
+.env
+.env.local
+.env.*.local
+.git
+.gitignore
+.eslintignore
+.eslintrc.json
+jest.config.js
+tsconfig.json
+README.md
+.DS_Store
+*.log
+coverage
+.vscode
+.idea

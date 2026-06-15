@@ -1,0 +1,24 @@
+export const RECOVERY_STATES = {
+  PENDING: 'pending',
+  COMPLETE: 'complete',
+  EXPIRED: 'expired',
+  FAILED: 'failed',
+} as const;
+
+export const AUDIT_ACTIONS = {
+  STORE: 'store',
+  RETRIEVE: 'retrieve',
+  RESTORE: 'restore',
+  SHARE_ACCESSED: 'share_accessed',
+  VALIDATION_FAILED: 'validation_failed',
+} as const;
+
+export const MPC_ERRORS = {
+  INSUFFICIENT_SHARES: 'INSUFFICIENT_SHARES',
+  INVALID_SHARE: 'INVALID_SHARE',
+  VAULT_NOT_FOUND: 'VAULT_NOT_FOUND',
+  SESSION_EXPIRED: 'SESSION_EXPIRED',
+  RECONSTRUCTION_FAILED: 'RECONSTRUCTION_FAILED',
+  UNAUTHORIZED_PARTICIPANT: 'UNAUTHORIZED_PARTICIPANT',
+  SHARE_ALREADY_ACCESSED: 'SHARE_ALREADY_ACCESSED',
+} as const;
