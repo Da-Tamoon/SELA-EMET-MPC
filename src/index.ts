@@ -38,8 +38,8 @@ async function initializeAndStart() {
     await sequelize.authenticate();
     console.log('Database connected');
 
-    // Sync models
-    await sequelize.sync({ force: config.isDevelopment });
+    // Sync models (force: false to preserve data across restarts)
+    await sequelize.sync({ force: false });
     console.log('Database models synced');
 
     // Start server
