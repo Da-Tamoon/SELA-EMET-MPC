@@ -94,10 +94,6 @@ MpcShare.init(
     vaultId: {
       type: DataTypes.STRING(36),
       allowNull: false,
-      references: {
-        model: RecoveryVault,
-        key: 'vaultId',
-      },
       index: true,
       field: 'vault_id',
     },
@@ -176,10 +172,6 @@ RecoverySession.init(
     vaultId: {
       type: DataTypes.STRING(36),
       allowNull: false,
-      references: {
-        model: RecoveryVault,
-        key: 'vaultId',
-      },
       index: true,
     },
     requestedBy: {
@@ -282,31 +274,31 @@ AuditLog.init(
 RecoveryVault.hasMany(MpcShare, {
   foreignKey: {
     name: 'vaultId',
-    type: DataTypes.STRING(36),
   },
   sourceKey: 'vaultId',
+  constraints: false,
 });
 
 MpcShare.belongsTo(RecoveryVault, {
   foreignKey: {
     name: 'vaultId',
-    type: DataTypes.STRING(36),
   },
   targetKey: 'vaultId',
+  constraints: false,
 });
 
 RecoveryVault.hasMany(RecoverySession, {
   foreignKey: {
     name: 'vaultId',
-    type: DataTypes.STRING(36),
   },
   sourceKey: 'vaultId',
+  constraints: false,
 });
 
 RecoverySession.belongsTo(RecoveryVault, {
   foreignKey: {
     name: 'vaultId',
-    type: DataTypes.STRING(36),
   },
   targetKey: 'vaultId',
+  constraints: false,
 });

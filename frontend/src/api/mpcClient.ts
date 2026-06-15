@@ -30,6 +30,7 @@ export interface StoreResponse {
 
 export interface RetrieveResponse {
   encryptedShare: string;
+  proofOfValidity?: string | null;
   shareIndex: number;
   vaultId: string;
   secretId: string;

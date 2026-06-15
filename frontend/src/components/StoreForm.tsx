@@ -3,9 +3,11 @@ import { mpcClient, StoreRequest, VerifiableCredential } from '../api/mpcClient'
 import { useMpcStore } from '../stores/mpcStore';
 
 export const StoreCredentialForm: React.FC = () => {
-  const { addVault } = useMpcStore();
+  const { addVault, accounts } = useMpcStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedIssuerId, setSelectedIssuerId] = useState('');
+  const [selectedParticipantIds, setSelectedParticipantIds] = useState<string[]>([]);
   const [formData, setFormData] = useState({
     secretId: '',
     issuer: '',
@@ -21,15 +23,22 @@ export const StoreCredentialForm: React.FC = () => {
     setLoading(true);
 
     try {
-      const participantList = formData.participants
-        .split('\n')
-        .map((p) => p.trim())
-        .filter((p) => p);
+      const participantList = selectedParticipantIds.length > 0
+        ? accounts
+            .filter((a) => selectedParticipantIds.includes(a.id))
+            .map((a) => a.did)
+        : formData.participants
+            .split('\n')
+            .map((p) => p.trim())
+            .filter((p) => p);
+
+      const selectedIssuer = accounts.find((a) => a.id === selectedIssuerId);
+      const issuerDid = selectedIssuer?.did || formData.issuer;
 
       const credential: VerifiableCredential = {
         '@context': ['https://www.w3.org/2018/credentials/v1'],
         type: ['VerifiableCredential'],
-        issuer: formData.issuer,
+        issuer: issuerDid,
         credentialSubject: formData.credentialSubject
           ? JSON.parse(formData.credentialSubject)
           : {},
@@ -66,6 +75,7 @@ export const StoreCredentialForm: React.FC = () => {
         threshold: '',
         expiresAt: '',
       });
+      setSelectedParticipantIds([]);
 
       alert(`✅ Credential stored! Vault ID: ${response.vaultId}`);
     } catch (err: any) {
@@ -88,15 +98,42 @@ export const StoreCredentialForm: React.FC = () => {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium mb-2">Secret ID</label>
-          <input
-            type="text"
-            value={formData.secretId}
-            onChange={(e) => setFormData({ ...formData, secretId: e.target.value })}
-            placeholder="UUID or identifier"
-            required
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={formData.secretId}
+              onChange={(e) => setFormData({ ...formData, secretId: e.target.value })}
+              placeholder="UUID or identifier"
+              required
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <button
+              type="button"
+              onClick={() => setFormData({ ...formData, secretId: crypto.randomUUID() })}
+              className="px-3 py-2 bg-gray-100 border rounded-md"
+            >
+              Generate
+            </button>
+          </div>
         </div>
+
+        {accounts.length > 0 && (
+          <div>
+            <label className="block text-sm font-medium mb-2">Issuer account (optional)</label>
+            <select
+              value={selectedIssuerId}
+              onChange={(e) => setSelectedIssuerId(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            >
+              <option value="">Manual issuer input</option>
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name} - {account.did}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div>
           <label className="block text-sm font-medium mb-2">Issuer DID</label>
@@ -106,6 +143,7 @@ export const StoreCredentialForm: React.FC = () => {
             onChange={(e) => setFormData({ ...formData, issuer: e.target.value })}
             placeholder="did:sela:..."
             required
+            disabled={Boolean(selectedIssuerId)}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
@@ -120,15 +158,43 @@ export const StoreCredentialForm: React.FC = () => {
           />
         </div>
 
+        {accounts.length > 0 && (
+          <div>
+            <label className="block text-sm font-medium mb-2">Participant accounts (optional)</label>
+            <div className="max-h-40 overflow-auto border rounded-md p-2 space-y-1">
+              {accounts.map((account) => {
+                const checked = selectedParticipantIds.includes(account.id);
+                return (
+                  <label key={account.id} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedParticipantIds([...selectedParticipantIds, account.id]);
+                        } else {
+                          setSelectedParticipantIds(
+                            selectedParticipantIds.filter((id) => id !== account.id)
+                          );
+                        }
+                      }}
+                    />
+                    <span>{account.name} - {account.did}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div>
-          <label className="block text-sm font-medium mb-2">
-            Participant DIDs (one per line)
-          </label>
+          <label className="block text-sm font-medium mb-2">Participant DIDs (manual fallback)</label>
           <textarea
             value={formData.participants}
             onChange={(e) => setFormData({ ...formData, participants: e.target.value })}
             placeholder="did:sela:participant1&#10;did:sela:participant2&#10;did:sela:participant3"
-            required
+            required={selectedParticipantIds.length === 0}
+            disabled={selectedParticipantIds.length > 0}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 font-mono text-sm"
           />
         </div>

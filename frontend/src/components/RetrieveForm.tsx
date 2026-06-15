@@ -3,7 +3,7 @@ import { mpcClient } from '../api/mpcClient';
 import { useMpcStore } from '../stores/mpcStore';
 
 export const RetrieveShareForm: React.FC = () => {
-  const { addShare } = useMpcStore();
+  const { addShare, accounts, activeAccountId } = useMpcStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -11,6 +11,15 @@ export const RetrieveShareForm: React.FC = () => {
     participantDid: '',
   });
   const [retrievedShare, setRetrievedShare] = useState<any | null>(null);
+
+  React.useEffect(() => {
+    if (!formData.participantDid && activeAccountId) {
+      const account = accounts.find((a) => a.id === activeAccountId);
+      if (account) {
+        setFormData((prev) => ({ ...prev, participantDid: account.did }));
+      }
+    }
+  }, [activeAccountId, accounts, formData.participantDid]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +36,7 @@ export const RetrieveShareForm: React.FC = () => {
         secretId: formData.secretId,
         participantDid: formData.participantDid,
         encryptedShare: response.encryptedShare,
+        proofOfValidity: response.proofOfValidity || undefined,
         shareIndex: response.shareIndex,
         vaultId: response.vaultId,
         threshold: response.threshold,
@@ -83,6 +93,29 @@ export const RetrieveShareForm: React.FC = () => {
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
+
+        {accounts.length > 0 && (
+          <div>
+            <label className="block text-sm font-medium mb-2">Select account (optional)</label>
+            <select
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              onChange={(e) => {
+                const account = accounts.find((a) => a.id === e.target.value);
+                if (account) {
+                  setFormData({ ...formData, participantDid: account.did });
+                }
+              }}
+              defaultValue=""
+            >
+              <option value="">Manual DID input</option>
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name} - {account.did}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div>
           <label className="block text-sm font-medium mb-2">Your DID</label>

@@ -3,11 +3,12 @@ import { mpcClient } from '../api/mpcClient';
 import { useMpcStore } from '../stores/mpcStore';
 
 export const RestoreCredentialForm: React.FC = () => {
-  const { recoverySession, addShareToSession, removeShareFromSession, setRecoveryStatus, setRecoveredCredential, setRecoveryError, startRecoverySession, clearSession } = useMpcStore();
+  const { recoverySession, shares, accounts, addShareToSession, removeShareFromSession, setRecoveryStatus, setRecoveredCredential, setRecoveryError, startRecoverySession, clearSession } = useMpcStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [secretId, setSecretId] = useState('');
   const [newProof, setNewProof] = useState('');
+  const [selectedShareKey, setSelectedShareKey] = useState('');
   const [restoredData, setRestoredData] = useState<any | null>(null);
 
   const handleStartSession = (e: React.FormEvent) => {
@@ -31,6 +32,7 @@ export const RestoreCredentialForm: React.FC = () => {
       secretId: recoverySession.secretId,
       participantDid: `participant-${recoverySession.shares.length + 1}`,
       encryptedShare: newProof,
+      proofOfValidity: newProof,
       shareIndex: recoverySession.shares.length + 1,
       vaultId: 'unknown',
       threshold: recoverySession.shares.length + 1,
@@ -57,9 +59,10 @@ export const RestoreCredentialForm: React.FC = () => {
     setRecoveryStatus('restoring');
 
     try {
+      const recoveryProofs = recoverySession.shares.map((s) => s.proofOfValidity || s.encryptedShare);
       const response = await mpcClient.restoreCredential({
         secretId: recoverySession.secretId,
-        recoveryProofs: recoverySession.shares.map((s) => s.encryptedShare),
+        recoveryProofs,
       });
 
       setRecoveredCredential(response.restoredCredential);
@@ -188,8 +191,47 @@ export const RestoreCredentialForm: React.FC = () => {
           )}
         </div>
 
+        {recoverySession && (
+          <div>
+            <label className="block text-sm font-medium mb-2">Add from retrieved shares</label>
+            <select
+              value={selectedShareKey}
+              onChange={(e) => setSelectedShareKey(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            >
+              <option value="">Select retrieved share</option>
+              {shares
+                .filter((s) => s.secretId === recoverySession.secretId)
+                .map((s) => {
+                  const account = accounts.find((a) => a.did === s.participantDid);
+                  const label = account ? `${account.name} (${s.participantDid})` : s.participantDid;
+                  const key = `${s.secretId}:${s.participantDid}:${s.retrievedAt}`;
+                  return (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  );
+                })}
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                const found = shares.find(
+                  (s) => `${s.secretId}:${s.participantDid}:${s.retrievedAt}` === selectedShareKey
+                );
+                if (!found) return;
+                addShareToSession(found);
+                setSelectedShareKey('');
+              }}
+              className="mt-2 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md transition"
+            >
+              Add selected share
+            </button>
+          </div>
+        )}
+
         <div>
-          <label className="block text-sm font-medium mb-2">Add Share (paste proof hex)</label>
+          <label className="block text-sm font-medium mb-2">Add Share Manually (paste proof hex)</label>
           <textarea
             value={newProof}
             onChange={(e) => setNewProof(e.target.value)}

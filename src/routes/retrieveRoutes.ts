@@ -57,6 +57,7 @@ router.get('/:secretId/:participantDid', async (req: Request, res: Response) => 
 
     res.status(200).json({
       encryptedShare: shareRecord.encryptedShare,
+      proofOfValidity: shareRecord.proofOfValidity,
       shareIndex: shareRecord.shareIndex,
       vaultId: vault.vaultId,
       secretId,

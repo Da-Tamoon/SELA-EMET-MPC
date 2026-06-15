@@ -13,7 +13,7 @@ const router = Router();
  * POST /api/mpc/store
  * Store a credential by splitting it into Shamir shares
  */
-router.post('/store', async (req: Request, res: Response) => {
+router.post('/', async (req: Request, res: Response) => {
   try {
     const { secretId, credentialData, threshold = config.mpcThreshold, participants, expiresAt } = req.body as StoreRequest;
 

@@ -38,7 +38,7 @@ export class SharingService {
     const secretBuffer = Buffer.from(credentialJson, 'utf-8');
 
     // Generate Shamir shares
-    const shares = split(crypto.randomBytes(32), split(secretBuffer, total, threshold));
+    const shares = split(secretBuffer, { shares: total, threshold });
 
     // Create vault and share mapping
     const vaultId = crypto.randomUUID();

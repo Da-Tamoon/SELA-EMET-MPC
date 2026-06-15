@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { StoreCredentialForm } from './components/StoreForm';
 import { RetrieveShareForm } from './components/RetrieveForm';
 import { RestoreCredentialForm } from './components/RestoreForm';
+import { UserManagement } from './components/UserManagement';
 import './index.css';
 
-type Tab = 'store' | 'retrieve' | 'restore';
+type Tab = 'store' | 'retrieve' | 'restore' | 'users';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('store');
@@ -21,7 +22,7 @@ export const App: React.FC = () => {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {([
             {
               id: 'store',
@@ -37,6 +38,11 @@ export const App: React.FC = () => {
               id: 'restore',
               label: '🔓 Restore',
               description: 'Recover credential from shares',
+            },
+            {
+              id: 'users',
+              label: '👥 Users',
+              description: 'Manage DID accounts',
             },
           ] as const).map((tab) => (
             <button
@@ -57,6 +63,7 @@ export const App: React.FC = () => {
         {activeTab === 'store' && <StoreCredentialForm />}
         {activeTab === 'retrieve' && <RetrieveShareForm />}
         {activeTab === 'restore' && <RestoreCredentialForm />}
+        {activeTab === 'users' && <UserManagement />}
       </main>
 
       <footer className="bg-gray-100 mt-12 py-6 border-t">
