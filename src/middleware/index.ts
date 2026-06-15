@@ -9,7 +9,7 @@ export const requestLogger = (req: Request, res: Response, next: NextFunction) =
   res.on('finish', () => {
     const duration = Date.now() - start;
     console.log(
-      `[${new Date().toISOString()}] ${req.method} ${req.path} - ${res.statusCode} (${duration}ms)`
+      `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} - ${res.statusCode} (${duration}ms)`
     );
   });
   next();
@@ -43,6 +43,6 @@ export const errorHandler = (err: Error, req: Request, res: Response, next: Next
 export const notFound = (req: Request, res: Response) => {
   res.status(404).json({
     error: 'Not found',
-    path: req.path,
+    path: req.originalUrl,
   });
 };

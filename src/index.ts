@@ -48,6 +48,8 @@ async function initializeAndStart() {
       console.log(`Environment: ${config.nodeEnv}`);
       console.log(`MPC Configuration: ${config.mpcThreshold}-of-${config.mpcTotalParticipants}`);
       console.log(`Recovery Timeout: ${config.mpcRecoveryTimeout}ms`);
+      console.log(`Retrieve Debug Logging: ${config.debugRetrieve ? 'enabled' : 'disabled'}`);
+      console.log(`Restore Crypto Debug: ${config.debugRestoreCrypto ? 'enabled' : 'disabled'}`);
     });
 
     // Graceful shutdown
