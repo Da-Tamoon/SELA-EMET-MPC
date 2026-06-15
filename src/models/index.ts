@@ -99,32 +99,38 @@ MpcShare.init(
         key: 'vaultId',
       },
       index: true,
+      field: 'vault_id',
     },
     participantDid: {
       type: DataTypes.STRING(256),
       allowNull: false,
       index: true,
       comment: 'DID of share recipient',
+      field: 'participant_did',
     },
     encryptedShare: {
       type: DataTypes.TEXT,
       allowNull: false,
       comment: 'Encrypted Shamir secret share',
+      field: 'encrypted_share',
     },
     shareIndex: {
       type: DataTypes.INTEGER,
       allowNull: false,
       comment: 'x-coordinate in Shamir polynomial',
+      field: 'share_index',
     },
     proofOfValidity: {
       type: DataTypes.TEXT,
       allowNull: true,
       comment: 'Schnorr proof or similar proof of share validity',
+      field: 'proof_of_validity',
     },
     accessedAt: {
       type: DataTypes.DATE,
       allowNull: true,
       comment: 'Timestamp when share was retrieved',
+      field: 'accessed_at',
     },
   },
   {
@@ -133,7 +139,7 @@ MpcShare.init(
     timestamps: true,
     indexes: [
       {
-        fields: ['vaultId', 'participantDid'],
+        fields: ['vault_id', 'participant_did'],
         unique: true,
       },
     ],
@@ -274,21 +280,33 @@ AuditLog.init(
 
 // Define associations
 RecoveryVault.hasMany(MpcShare, {
-  foreignKey: 'vaultId',
+  foreignKey: {
+    name: 'vaultId',
+    type: DataTypes.STRING(36),
+  },
   sourceKey: 'vaultId',
 });
 
 MpcShare.belongsTo(RecoveryVault, {
-  foreignKey: 'vaultId',
+  foreignKey: {
+    name: 'vaultId',
+    type: DataTypes.STRING(36),
+  },
   targetKey: 'vaultId',
 });
 
 RecoveryVault.hasMany(RecoverySession, {
-  foreignKey: 'vaultId',
+  foreignKey: {
+    name: 'vaultId',
+    type: DataTypes.STRING(36),
+  },
   sourceKey: 'vaultId',
 });
 
 RecoverySession.belongsTo(RecoveryVault, {
-  foreignKey: 'vaultId',
+  foreignKey: {
+    name: 'vaultId',
+    type: DataTypes.STRING(36),
+  },
   targetKey: 'vaultId',
 });

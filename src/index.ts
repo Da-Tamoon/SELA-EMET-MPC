@@ -39,7 +39,7 @@ async function initializeAndStart() {
     console.log('Database connected');
 
     // Sync models
-    await sequelize.sync({ alter: config.isDevelopment });
+    await sequelize.sync({ force: config.isDevelopment });
     console.log('Database models synced');
 
     // Start server

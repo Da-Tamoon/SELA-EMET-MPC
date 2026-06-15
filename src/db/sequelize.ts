@@ -10,6 +10,7 @@ const sequelize = new Sequelize({
     timestamps: true,
     underscored: true,
   },
+  foreign_keys: true,
 });
 
 export default sequelize;

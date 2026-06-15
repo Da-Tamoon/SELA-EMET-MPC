@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import secrets from 'secrets.js-grempe';
+import { split, combine } from 'shamirs-secret-sharing';
 import { VerifiableCredential, SplitSecretResult } from '../types';
 
 export class SharingService {
@@ -34,11 +34,11 @@ export class SharingService {
       .update(credentialJson)
       .digest('hex');
 
-    // Convert to hex for Shamir's library
-    const secret = Buffer.from(credentialJson).toString('hex');
+    // Convert to Buffer for Shamir's library
+    const secretBuffer = Buffer.from(credentialJson, 'utf-8');
 
-    // Generate Shamir shares (hex format)
-    const shares = secrets.share(secret, total, threshold);
+    // Generate Shamir shares
+    const shares = split(crypto.randomBytes(32), split(secretBuffer, total, threshold));
 
     // Create vault and share mapping
     const vaultId = crypto.randomUUID();
@@ -47,7 +47,7 @@ export class SharingService {
 
     const shareMap = new Map<string, string>();
     for (let i = 0; i < participants.length && i < shares.length; i++) {
-      shareMap.set(participants[i], shares[i]);
+      shareMap.set(participants[i], shares[i].toString('hex'));
     }
 
     return {
@@ -95,11 +95,14 @@ export class SharingService {
    */
   async reconstructSecret(shares: string[]): Promise<VerifiableCredential> {
     try {
-      // Combine shares to recover secret
-      const combinedSecret = secrets.combine(shares);
+      // Convert hex strings to buffers
+      const shareBuffers = shares.map(share => Buffer.from(share, 'hex'));
 
-      // Convert from hex back to UTF-8
-      const credentialJson = Buffer.from(combinedSecret, 'hex').toString('utf-8');
+      // Combine shares to recover secret
+      const combinedSecret = combine(shareBuffers);
+
+      // Convert from buffer to UTF-8
+      const credentialJson = combinedSecret.toString('utf-8');
 
       // Parse and return credential
       const credential = JSON.parse(credentialJson) as VerifiableCredential;
