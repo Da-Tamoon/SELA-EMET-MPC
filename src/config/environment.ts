@@ -23,6 +23,7 @@ export const config = {
 
   // Logging
   logLevel: process.env.LOG_LEVEL || 'info',
+  debugRetrieve: process.env.DEBUG_RETRIEVE === 'true',
 };
 
 // Validate critical configuration
