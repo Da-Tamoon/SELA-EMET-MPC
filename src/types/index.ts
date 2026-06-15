@@ -25,6 +25,7 @@ export interface SplitSecretResult {
   secretId: string;
   shares: Map<string, string>;
   proofOfValidity: string;
+  proofMap?: Map<string, string>; // Unique proof for each share
   credentialHash: string;
 }
 

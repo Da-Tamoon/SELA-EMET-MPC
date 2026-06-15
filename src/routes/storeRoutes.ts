@@ -33,7 +33,7 @@ router.post('/', async (req: Request, res: Response) => {
     const sessionId = uuidv4();
 
     // Split credential into Shamir shares
-    const { vaultId, shares, proofOfValidity, credentialHash } = await SharingService.splitSecret(
+    const { vaultId, shares, proofOfValidity, proofMap, credentialHash } = await SharingService.splitSecret(
       credentialData,
       threshold,
       participants.length,
@@ -70,12 +70,15 @@ router.post('/', async (req: Request, res: Response) => {
       // Encrypt share for participant
       const encryptedShare = await EncryptionManager.encryptShare(share, participantDid);
 
+      // Use unique proof for each share if available, otherwise fall back to shared proof
+      const uniqueProof = proofMap?.get(participantDid) || proofOfValidity;
+
       shareRecords.push({
         vaultId,
         participantDid,
         encryptedShare,
         shareIndex: i + 1,
-        proofOfValidity,
+        proofOfValidity: uniqueProof,
       });
     }
 

@@ -43,18 +43,24 @@ export class SharingService {
     // Create vault and share mapping
     const vaultId = crypto.randomUUID();
     const secretId = crypto.randomUUID();
+    // Generate a UNIQUE proof for each share (not shared across shares)
     const proofOfValidity = crypto.randomBytes(32).toString('hex');
 
     const shareMap = new Map<string, string>();
+    const proofMap = new Map<string, string>();
     for (let i = 0; i < participants.length && i < shares.length; i++) {
-      shareMap.set(participants[i], shares[i].toString('hex'));
+      const participantDid = participants[i];
+      shareMap.set(participantDid, shares[i].toString('hex'));
+      // Each share gets its own unique proof
+      proofMap.set(participantDid, crypto.randomBytes(32).toString('hex'));
     }
 
     return {
       vaultId,
       secretId,
       shares: shareMap,
-      proofOfValidity,
+      proofOfValidity, // Keep for backward compatibility, but will be overridden in store
+      proofMap, // Unique proof for each share
       credentialHash,
     };
   }
