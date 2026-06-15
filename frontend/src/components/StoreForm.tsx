@@ -1,0 +1,170 @@
+import React, { useState } from 'react';
+import { mpcClient, StoreRequest, VerifiableCredential } from '../api/mpcClient';
+import { useMpcStore } from '../stores/mpcStore';
+
+export const StoreCredentialForm: React.FC = () => {
+  const { addVault } = useMpcStore();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState({
+    secretId: '',
+    issuer: '',
+    credentialSubject: '',
+    participants: '',
+    threshold: '',
+    expiresAt: '',
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const participantList = formData.participants
+        .split('\n')
+        .map((p) => p.trim())
+        .filter((p) => p);
+
+      const credential: VerifiableCredential = {
+        '@context': ['https://www.w3.org/2018/credentials/v1'],
+        type: ['VerifiableCredential'],
+        issuer: formData.issuer,
+        credentialSubject: formData.credentialSubject
+          ? JSON.parse(formData.credentialSubject)
+          : {},
+        issuanceDate: new Date().toISOString(),
+      };
+
+      const request: StoreRequest = {
+        secretId: formData.secretId,
+        credentialData: credential,
+        participants: participantList,
+        threshold: formData.threshold ? parseInt(formData.threshold) : undefined,
+        expiresAt: formData.expiresAt || undefined,
+      };
+
+      const response = await mpcClient.storeCredential(request);
+      addVault({
+        vaultId: response.vaultId,
+        sessionId: response.sessionId,
+        secretId: formData.secretId,
+        threshold: response.threshold,
+        totalShares: response.totalShares,
+        proof: response.proof,
+        participants: participantList,
+        credentialHash: '',
+        expiresAt: formData.expiresAt || null,
+        createdAt: new Date().toISOString(),
+      });
+
+      setFormData({
+        secretId: '',
+        issuer: '',
+        credentialSubject: '',
+        participants: '',
+        threshold: '',
+        expiresAt: '',
+      });
+
+      alert(`✅ Credential stored! Vault ID: ${response.vaultId}`);
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Failed to store credential');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h2 className="text-2xl font-bold mb-6">Store Credential</h2>
+
+      {error && (
+        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded text-red-800">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium mb-2">Secret ID</label>
+          <input
+            type="text"
+            value={formData.secretId}
+            onChange={(e) => setFormData({ ...formData, secretId: e.target.value })}
+            placeholder="UUID or identifier"
+            required
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-2">Issuer DID</label>
+          <input
+            type="text"
+            value={formData.issuer}
+            onChange={(e) => setFormData({ ...formData, issuer: e.target.value })}
+            placeholder="did:sela:..."
+            required
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-2">Credential Subject (JSON)</label>
+          <textarea
+            value={formData.credentialSubject}
+            onChange={(e) => setFormData({ ...formData, credentialSubject: e.target.value })}
+            placeholder='{"name": "John Doe"}'
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 font-mono text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Participant DIDs (one per line)
+          </label>
+          <textarea
+            value={formData.participants}
+            onChange={(e) => setFormData({ ...formData, participants: e.target.value })}
+            placeholder="did:sela:participant1&#10;did:sela:participant2&#10;did:sela:participant3"
+            required
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 font-mono text-sm"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium mb-2">Threshold (optional)</label>
+            <input
+              type="number"
+              value={formData.threshold}
+              onChange={(e) => setFormData({ ...formData, threshold: e.target.value })}
+              min="2"
+              placeholder="Default: 3"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">Expires At (optional)</label>
+            <input
+              type="datetime-local"
+              value={formData.expiresAt}
+              onChange={(e) => setFormData({ ...formData, expiresAt: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 px-4 rounded-md transition"
+        >
+          {loading ? 'Storing...' : 'Store Credential'}
+        </button>
+      </form>
+    </div>
+  );
+};
