@@ -1,4 +1,4 @@
-# SELA MPC - Multi-Party Computation for Credential Recovery
+# SELA-EMET MPC - Multi-Party Computation for Credential Recovery
 
 A microservice implementing Shamir's Secret Sharing for encrypted credential recovery within the SELA identity ecosystem.
 
